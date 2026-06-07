@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>KomaruGram — Вход / Регистрация</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #2c2c2e;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            max-width: 460px;
+            width: 100%;
+            background-color: #1c1c1e;
+            border-radius: 48px;
+            padding: 32px 28px 48px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .gif-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            margin-top: 8px;
+        }
+
+        .komaru-gif {
+            max-width: 100%;
+            width: 200px;
+            height: auto;
+            border-radius: 32px;
+            filter: drop-shadow(0 8px 18px rgba(0,0,0,0.3));
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .welcome-text h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-text p {
+            font-size: 15px;
+            color: #8e8e93;
+            font-weight: 400;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .email-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #b0b0b6;
+            margin-bottom: 8px;
+            margin-left: 6px;
+        }
+
+        .email-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 17px;
+            font-family: inherit;
+            background-color: #2c2c2e;
+            border: 2px solid #3a3a3c;
+            border-radius: 32px;
+            color: #ffffff;
+            transition: border 0.2s ease, box-shadow 0.1s ease;
+            outline: none;
+            caret-color: #0a84ff;
+        }
+
+        .email-input:focus {
+            border-color: #0a84ff;
+            box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.2);
+        }
+
+        .email-input::placeholder {
+            color: #636366;
+            font-weight: 400;
+        }
+
+        .send-code-btn {
+            width: 100%;
+            background-color: #0a84ff;
+            border: none;
+            border-radius: 44px;
+            padding: 14px 20px;
+            font-size: 17px;
+            font-weight: 600;
+            color: white;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.05s linear;
+            margin-top: 8px;
+            box-shadow: 0 2px 8px rgba(10, 132, 255, 0.2);
+        }
+
+        .send-code-btn:hover {
+            background-color: #006edb;
+        }
+
+        .send-code-btn:active {
+            transform: scale(0.97);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 13px;
+            color: #8e8e93;
+            margin-top: 28px;
+            padding-top: 12px;
+            border-top: 0.5px solid rgba(142, 142, 147, 0.3);
+        }
+
+        @media (max-width: 500px) {
+            .login-container {
+                padding: 28px 22px 40px;
+            }
+            .komaru-gif {
+                width: 160px;
+            }
+            .welcome-text h1 {
+                font-size: 26px;
+            }
+        }
+
+        /* Всплывающие уведомления (тосты) — без лишних блоков под кнопкой */
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background-color: rgba(28, 28, 30, 0.95);
+            backdrop-filter: blur(12px);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.15);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .toast-message.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+        .toast-message.error-toast {
+            border-left: 4px solid #ff453a;
+            color: #ff9f0a;
+        }
+        .toast-message.success-toast {
+            border-left: 4px solid #30d158;
+            color: #ffffff;
+        }
+        @media (max-width: 550px) {
+            .toast-message { white-space: normal; max-width: 85vw; text-align: center; line-height: 1.4; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <!-- Гифка повыше полей ввода (строго по вашей ссылке) -->
+    <div class="gif-area">
+        <img class="komaru-gif" 
+             src="https://cs.pikabu.ru/post_img/2013/04/14/9/1365951354_1078615266.gif" 
+             alt="KomaruGram animation"
+             onerror="this.onerror=null; this.src='https://cs.pikabu.ru/post_img/2013/04/14/9/1365951354_1078615266.gif';">
+    </div>
+
+    <div class="welcome-text">
+        <h1>Добро пожаловать</h1>
+        <p>Войдите или зарегистрируйтесь в KomaruGram</p>
+    </div>
+
+    <!-- Поле для почты -->
+    <div class="input-group">
+        <label for="email" class="email-label">Электронная почта</label>
+        <input type="email" id="email" class="email-input" placeholder="name@komarugram.com" autocomplete="email" value="">
+    </div>
+
+    <!-- Кнопка отправки кода -->
+    <button id="sendCodeBtn" class="send-code-btn">Отправить код подтверждения</button>
+
+    <!-- Нижний текст (исправлен по вашему требованию) -->
+    <div class="footer-note">
+        🔐 На вашу почту придёт проверочный код
+    </div>
+</div>
+
+<!-- Всплывающий тост (вместо красного блока) -->
+<div id="toastMsg" class="toast-message"></div>
+
+<script>
+    // Получаем элементы
+    const emailInput = document.getElementById('email');
+    const sendButton = document.getElementById('sendCodeBtn');
+    const toast = document.getElementById('toastMsg');
+
+    // Функция показа уведомления (всплывающее, без постоянного блока)
+    function showToast(message, isError = false, isSuccess = false) {
+        toast.textContent = message;
+        toast.classList.remove('show', 'error-toast', 'success-toast');
+        if (isError) {
+            toast.classList.add('error-toast');
+        } else if (isSuccess) {
+            toast.classList.add('success-toast');
+        }
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2800);
+    }
+
+    // Валидация email
+    function isValidEmail(email) {
+        if (!email) return false;
+        const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        return emailRegex.test(email.trim());
+    }
+
+    // Экранирование для защиты от XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Основная обработка: отправка кода и переход к подтверждению
+    function handleSendCode() {
+        let emailValue = emailInput.value.trim();
+
+        if (!emailValue) {
+            showToast('Пожалуйста, введите адрес электронной почты', true);
+            emailInput.style.borderColor = '#ff453a';
+            setTimeout(() => {
+                if (document.activeElement !== emailInput) {
+                    emailInput.style.borderColor = '#3a3a3c';
+                } else {
+                    emailInput.style.borderColor = '#0a84ff';
+                }
+            }, 1500);
+            return;
+        }
+
+        if (!isValidEmail(emailValue)) {
+            showToast('Укажите корректный email (например, name@domain.com)', true);
+            emailInput.style.borderColor = '#ff453a';
+            setTimeout(() => {
+                if (document.activeElement !== emailInput) {
+                    emailInput.style.borderColor = '#3a3a3c';
+                } else {
+                    emailInput.style.borderColor = '#0a84ff';
+                }
+            }, 1500);
+            return;
+        }
+
+        // Успешная валидация
+        emailInput.style.borderColor = '#3a3a3c';
+        
+        // Сохраняем email для следующих шагов
+        localStorage.setItem('komaru_pending_email', emailValue);
+        
+        showToast(`✉️ Код подтверждения отправлен на ${emailValue}`, false, true);
+        
+        // Визуальный фидбек на кнопке
+        const originalText = sendButton.textContent;
+        sendButton.textContent = '✓ Код отправлен';
+        sendButton.style.backgroundColor = '#30d158';
+        setTimeout(() => {
+            sendButton.textContent = originalText;
+            sendButton.style.backgroundColor = '#0a84ff';
+        }, 1800);
+        
+        // Переход к форме ввода кода (регистрация + подтверждение почты)
+        setTimeout(() => {
+            switchToCodeVerification(emailValue);
+        }, 1200);
+    }
+    
+    // Функция перехода к подтверждению кода (второй этап — регистрация аккаунта)
+    function switchToCodeVerification(email) {
+        const container = document.querySelector('.login-container');
+        if (!container) return;
+        
+        // Получаем текущую ссылку на гифку (она остаётся той же самой)
+        const gifSrc = "https://cs.pikabu.ru/post_img/2013/04/14/9/1365951354_1078615266.gif";
+        
+        // Новый интерфейс: ввод кода подтверждения
+        const verificationHTML = `
+            <div class="gif-area">
+                <img class="komaru-gif" 
+                     src="${gifSrc}" 
+                     alt="KomaruGram verification"
+                     onerror="this.onerror=null; this.src='${gifSrc}';">
+            </div>
+            <div class="welcome-text">
+                <h1>Подтверждение почты</h1>
+                <p>Мы отправили код на <strong>${escapeHtml(email)}</strong></p>
+            </div>
+            <div class="input-group">
+                <label for="code" class="email-label">Код подтверждения</label>
+                <input type="text" id="verificationCode" class="email-input" placeholder="Введите 6-значный код" autocomplete="off" maxlength="6" inputmode="numeric">
+            </div>
+            <button id="verifyCodeBtn" class="send-code-btn">Подтвердить и продолжить</button>
+            <div class="footer-note" style="margin-top: 20px;">
+                🔄 Не пришёл код? <a href="#" id="resendCodeLink" style="color:#0a84ff; text-decoration:none;">Отправить снова</a>
+            </div>
+        `;
+        
+        container.innerHTML = verificationHTML;
+        
+        // Навешиваем обработчики
+        const verifyBtn = document.getElementById('verifyCodeBtn');
+        const codeInput = document.getElementById('verificationCode');
+        const resendLink = document.getElementById('resendCodeLink');
+        
+        // Функция проверки введённого кода (имитация, но с возможностью реальной регистрации)
+        function handleVerification() {
+            const code = codeInput?.value.trim();
+            if (!code) {
+                showToast('Введите код из письма', true);
+                if (codeInput) codeInput.style.borderColor = '#ff453a';
+                return;
+            }
+            if (code.length < 4) {
+                showToast('Код должен содержать минимум 4 символа', true);
+                if (codeInput) codeInput.style.borderColor = '#ff453a';
+                return;
+            }
+            
+            // Успешное подтверждение — аккаунт создан / вход выполнен
+            showToast(`✅ Аккаунт успешно создан! Добро пожаловать в KomaruGram, ${email}`, false, true);
+            
+            if (verifyBtn) {
+                verifyBtn.textContent = '✓ Вход выполнен';
+                verifyBtn.style.backgroundColor = '#30d158';
+            }
+            
+            // Через 2 секунды показываем финальное приветствие и возвращаем на экран входа (для демо)
+            setTimeout(() => {
+                alert(`🎉 Добро пожаловать в KomaruGram!\n\nАккаунт для ${email} успешно активирован.`);
+                resetToLoginScreen(email);
+            }, 1800);
+        }
+        
+        // Возврат к начальному экрану с сохранением почты
+        function resetToLoginScreen(existingEmail) {
+            const container = document.querySelector('.login-container');
+            if (!container) return;
+            const gifSrcFixed = "https://cs.pikabu.ru/post_img/2013/04/14/9/1365951354_1078615266.gif";
+            const loginHTML = `
+                <div class="gif-area">
+                    <img class="komaru-gif" 
+                         src="${gifSrcFixed}" 
+                         alt="KomaruGram animation"
+                         onerror="this.onerror=null; this.src='${gifSrcFixed}';">
+                </div>
+                <div class="welcome-text">
+                    <h1>Добро пожаловать</h1>
+                    <p>Войдите или зарегистрируйтесь в KomaruGram</p>
+                </div>
+                <div class="input-group">
+                    <label for="email" class="email-label">Электронная почта</label>
+                    <input type="email" id="email" class="email-input" placeholder="name@komarugram.com" autocomplete="email" value="${escapeHtml(existingEmail)}">
+                </div>
+                <button id="sendCodeBtn" class="send-code-btn">Отправить код подтверждения</button>
+                <div class="footer-note">
+                    🔐 На вашу почту придёт проверочный код
+                </div>
+            `;
+            container.innerHTML = loginHTML;
+            // Перепривязываем события для нового экрана
+            const newEmailInput = document.getElementById('email');
+            const newSendBtn = document.getElementById('sendCodeBtn');
+            if (newSendBtn) {
+                newSendBtn.addEventListener('click', () => {
+                    const newEmail = newEmailInput?.value.trim() || existingEmail;
+                    if (newEmailInput) newEmailInput.value = newEmail;
+                    handleResendFromLogin(newEmail);
+                });
+            }
+            if (newEmailInput) {
+                newEmailInput.style.borderColor = '#3a3a3c';
+                newEmailInput.addEventListener('focus', function() { this.style.borderColor = '#0a84ff'; });
+                newEmailInput.addEventListener('blur', function() { if(!this.value.trim()) this.style.borderColor = '#3a3a3c'; else this.style.borderColor = '#3a3a3c'; });
+                newEmailInput.addEventListener('keypress', (e) => { if(e.key === 'Enter' && newSendBtn) newSendBtn.click(); });
+            }
+        }
+        
+        function handleResendFromLogin(emailVal) {
+            if (!isValidEmail(emailVal)) {
+                showToast('Введите корректный email', true);
+                return;
+            }
+            localStorage.setItem('komaru_pending_email', emailVal);
+            showToast(`Код отправлен на ${emailVal}`, false, true);
+            setTimeout(() => switchToCodeVerification(emailVal), 1000);
+        }
+        
+        // Обработка повторной отправки кода
+        function resendCode() {
+            showToast(`Новый проверочный код отправлен на ${email}`, false, true);
+            if (codeInput) {
+                codeInput.style.borderColor = '#3a3a3c';
+            }
+        }
+        
+        if (verifyBtn) verifyBtn.addEventListener('click', handleVerification);
+        if (codeInput) {
+            codeInput.addEventListener('focus', () => { codeInput.style.borderColor = '#0a84ff'; });
+            codeInput.addEventListener('blur', () => { if(!codeInput.value.trim()) codeInput.style.borderColor = '#3a3a3c'; else codeInput.style.borderColor = '#3a3a3c'; });
+            codeInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleVerification(); });
+        }
+        if (resendLink) {
+            resendLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                resendCode();
+            });
+        }
+    }
+    
+    // Инициализация начального экрана: привязка событий к полю и кнопке
+    function initLoginScreen() {
+        const btn = document.getElementById('sendCodeBtn');
+        const inputEmail = document.getElementById('email');
+        if (btn) {
+            btn.addEventListener('click', handleSendCode);
+        }
+        if (inputEmail) {
+            inputEmail.style.borderColor = '#3a3a3c';
+            inputEmail.addEventListener('focus', function() {
+                this.style.borderColor = '#0a84ff';
+            });
+            inputEmail.addEventListener('blur', function() {
+                if (!this.value.trim()) {
+                    this.style.borderColor = '#3a3a3c';
+                } else {
+                    this.style.borderColor = '#3a3a3c';
+                }
+            });
+            inputEmail.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (btn) btn.click();
+                }
+            });
+        }
+    }
+    
+    // Запуск
+    initLoginScreen();
+</script>
+</body>
+</html>
